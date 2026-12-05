@@ -618,7 +618,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: radial-gradient(circle at top, #350d1b 0%, #120409 85%);
+      background: #000;
       display: flex;
       flex-direction: column;
       transform: translateY(0);
@@ -636,10 +636,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      padding: 8px 14px;
-      background: rgba(15, 3, 8, 0.92);
+      padding: 6px 12px;
+      background: rgba(15, 3, 8, 0.94);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -668,7 +668,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 14px;
+      padding: 12px;
+      background: radial-gradient(circle at top, #350d1b 0%, #120409 85%);
+    }
+    .tv-yt-stage.is-playing {
+      padding: 0;
+      background: #000;
     }
     .tv-yt-setup {
       width: 100%;
@@ -684,10 +689,7 @@
       width: 100%;
       height: 100%;
       background: #000;
-      border: 2px solid var(--border);
-      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
     }
     .tv-yt-player-wrap iframe {
       width: 100%;
@@ -699,11 +701,11 @@
       flex-shrink: 0;
       background: linear-gradient(180deg, rgba(45, 13, 24, 0.96), rgba(20, 4, 10, 0.98));
       border-top: 2px solid var(--gold);
-      padding: 8px 16px 11px;
+      padding: 7px 16px 9px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       cursor: grab;
       user-select: none;
       touch-action: none;
@@ -772,9 +774,10 @@
         <span id="header-identity" class="role-pill"></span>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <div id="tv-yt-topbar-controls" class="hidden" style="display:flex; gap:6px; align-items:center;">
+        <div id="tv-yt-topbar-controls" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button id="btn-tv-yt-toggle-play" class="btn-ghost hidden" title="Pauzeer of hervat YouTube">⏸️ Pauze YT</button>
-          <button id="btn-tv-yt-show" class="btn-ghost" style="border-color:var(--gold); color:var(--gold-light);">⬇️ YouTube omlaag</button>
+          <button id="btn-tv-yt-fullscreen-top" class="btn-ghost" title="Volledig scherm aan/uit">⛶ Volledig scherm</button>
+          <button id="btn-tv-yt-show" class="btn-gold" style="padding:8px 12px; touch-action:none;" title="Klik of sleep omlaag om terug te gaan naar YouTube">📺⬇️ Terug naar YouTube</button>
         </div>
         <button id="btn-open-admin" class="btn-ghost hidden" title="Beheer">⚙️</button>
         <button id="btn-logout" class="btn-ghost">Uitloggen</button>
@@ -838,12 +841,13 @@
           <input type="checkbox" id="tv-yt-autopause" />
           <span>Pauzeer bij omhoog schuiven</span>
         </label>
+        <button id="btn-tv-yt-fullscreen" class="btn-ghost" style="padding:6px 10px; font-size:0.84rem;" title="Volledig scherm aan/uit">⛶ Volledig scherm</button>
         <button id="btn-tv-yt-edit" class="btn-ghost hidden" style="padding:6px 10px; font-size:0.84rem;">✏️ Link wijzigen</button>
         <button id="btn-tv-yt-logout" class="btn-ghost" style="padding:6px 10px; font-size:0.84rem;">Uitloggen</button>
       </div>
     </div>
 
-    <div class="tv-yt-stage">
+    <div id="tv-yt-stage" class="tv-yt-stage">
       <div id="tv-yt-setup" class="tv-yt-setup">
         <div style="font-size:2.4rem; margin-bottom:6px;">📺🔁</div>
         <h2 style="margin:0 0 8px; color:var(--gold-light);">YouTube in Repeatstand</h2>
@@ -1259,10 +1263,31 @@ Doe snel een beschuldiging en maak jezelf blij!`;
       }
     }
 
+    function updateFullscreenButtons() {
+      const isFs = Boolean(document.fullscreenElement);
+      const label = isFs ? "🗗 Normaal scherm" : "⛶ Volledig scherm";
+      const btn1 = document.getElementById("btn-tv-yt-fullscreen");
+      const btn2 = document.getElementById("btn-tv-yt-fullscreen-top");
+      if (btn1) btn1.textContent = label;
+      if (btn2) btn2.textContent = label;
+    }
+
+    async function toggleTvFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (e) {}
+      updateFullscreenButtons();
+    }
+
     function syncTvYoutubeState() {
       const curtain = document.getElementById("tv-youtube-curtain");
       const topbarCtrls = document.getElementById("tv-yt-topbar-controls");
       const iframe = document.getElementById("tv-yt-iframe");
+      const stageEl = document.getElementById("tv-yt-stage");
       const setupEl = document.getElementById("tv-yt-setup");
       const playerWrap = document.getElementById("tv-yt-player-wrap");
       const repeatBadge = document.getElementById("tv-yt-repeat-badge");
@@ -1302,6 +1327,7 @@ Doe snel een beschuldiging en maak jezelf blij!`;
 
       const hasVideo = Boolean(desiredSrc);
       const showSetup = !hasVideo || tvYtEditing;
+      stageEl.classList.toggle("is-playing", !showSetup && hasVideo);
       setupEl.classList.toggle("hidden", !showSetup);
       playerWrap.classList.toggle("hidden", showSetup || !hasVideo);
       repeatBadge.classList.toggle("hidden", !hasVideo);
@@ -1309,6 +1335,7 @@ Doe snel een beschuldiging en maak jezelf blij!`;
       cancelWrap.classList.toggle("hidden", !hasVideo || !tvYtEditing);
 
       updateYtTopbarButtons();
+      updateFullscreenButtons();
     }
 
     function setYoutubeSlidUp(nextSlidUp) {
@@ -2441,7 +2468,7 @@ Doe snel een beschuldiging en maak jezelf blij!`;
     document.getElementById("btn-logout").addEventListener("click", doLogout);
     document.getElementById("btn-tv-yt-logout").addEventListener("click", doLogout);
 
-    // TV Groot Scherm YouTube controls & omhoog schuiven
+    // TV Groot Scherm YouTube controls, volledig scherm & omhoog/omlaag schuiven
     document.getElementById("btn-tv-yt-load").addEventListener("click", loadTvYoutubeFromInput);
     document.getElementById("tv-yt-url-input").addEventListener("keydown", e => {
       if (e.key === "Enter") loadTvYoutubeFromInput();
@@ -2462,9 +2489,10 @@ Doe snel een beschuldiging en maak jezelf blij!`;
       tvYtAutoPause = e.target.checked;
       localStorage.setItem("cluedo_tv_yt_autopause", tvYtAutoPause ? "1" : "0");
     });
-    document.getElementById("btn-tv-yt-show").addEventListener("click", () => {
-      setYoutubeSlidUp(false);
-    });
+    document.getElementById("btn-tv-yt-fullscreen").addEventListener("click", toggleTvFullscreen);
+    document.getElementById("btn-tv-yt-fullscreen-top").addEventListener("click", toggleTvFullscreen);
+    document.addEventListener("fullscreenchange", updateFullscreenButtons);
+
     document.getElementById("btn-tv-yt-toggle-play").addEventListener("click", () => {
       if (!currentLoadedYtSrc) return;
       if (tvYtPaused) {
@@ -2479,20 +2507,22 @@ Doe snel een beschuldiging en maak jezelf blij!`;
 
     (function setupYoutubeCurtainDrag() {
       const handle = document.getElementById("tv-yt-handle");
+      const pullDownBtn = document.getElementById("btn-tv-yt-show");
       const curtain = document.getElementById("tv-youtube-curtain");
       const iframe = document.getElementById("tv-yt-iframe");
       if (!handle || !curtain) return;
 
-      let dragging = false;
-      let startY = 0;
-      let lastDy = 0;
+      // Omhoog schuiven vanaf onderbalk
+      let draggingUp = false;
+      let startUpY = 0;
+      let lastUpDy = 0;
       let maxUpwardDrag = 0;
 
       handle.addEventListener("pointerdown", e => {
         if (e.button !== undefined && e.button !== 0) return;
-        dragging = true;
-        startY = e.clientY;
-        lastDy = 0;
+        draggingUp = true;
+        startUpY = e.clientY;
+        lastUpDy = 0;
         maxUpwardDrag = 0;
         curtain.classList.add("dragging");
         if (iframe) iframe.style.pointerEvents = "none";
@@ -2500,34 +2530,83 @@ Doe snel een beschuldiging en maak jezelf blij!`;
       });
 
       handle.addEventListener("pointermove", e => {
-        if (!dragging) return;
-        const dy = Math.min(0, e.clientY - startY);
-        lastDy = dy;
+        if (!draggingUp) return;
+        const dy = Math.min(0, e.clientY - startUpY);
+        lastUpDy = dy;
         if (dy < maxUpwardDrag) maxUpwardDrag = dy;
         curtain.style.transform = `translateY(${dy}px)`;
       });
 
-      function finishDrag(e) {
-        if (!dragging) return;
-        dragging = false;
+      function finishDragUp(e) {
+        if (!draggingUp) return;
+        draggingUp = false;
         curtain.classList.remove("dragging");
         curtain.style.transform = "";
         if (iframe) iframe.style.pointerEvents = "";
         try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
 
-        if (maxUpwardDrag > -8 || lastDy < -70) {
+        if (maxUpwardDrag > -8 || lastUpDy < -70) {
           setYoutubeSlidUp(true);
         }
       }
 
-      handle.addEventListener("pointerup", finishDrag);
-      handle.addEventListener("pointercancel", finishDrag);
+      handle.addEventListener("pointerup", finishDragUp);
+      handle.addEventListener("pointercancel", finishDragUp);
       handle.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           setYoutubeSlidUp(true);
         }
       });
+
+      // Terug naar beneden schuiven (of klikken) vanaf bovenbalk
+      if (pullDownBtn) {
+        let draggingDown = false;
+        let startDownY = 0;
+        let lastDownDy = 0;
+        let maxDownDrag = 0;
+
+        pullDownBtn.addEventListener("pointerdown", e => {
+          if (e.button !== undefined && e.button !== 0) return;
+          draggingDown = true;
+          startDownY = e.clientY;
+          lastDownDy = 0;
+          maxDownDrag = 0;
+          curtain.classList.add("dragging");
+          if (iframe) iframe.style.pointerEvents = "none";
+          try { pullDownBtn.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        pullDownBtn.addEventListener("pointermove", e => {
+          if (!draggingDown) return;
+          const dy = Math.max(0, e.clientY - startDownY);
+          lastDownDy = dy;
+          if (dy > maxDownDrag) maxDownDrag = dy;
+          curtain.style.transform = `translateY(calc(-100% + ${dy}px))`;
+        });
+
+        function finishDragDown(e) {
+          if (!draggingDown) return;
+          draggingDown = false;
+          curtain.classList.remove("dragging");
+          curtain.style.transform = "";
+          if (iframe) iframe.style.pointerEvents = "";
+          try { pullDownBtn.releasePointerCapture(e.pointerId); } catch (err) {}
+
+          if (maxDownDrag < 8 || lastDownDy > 70) {
+            setYoutubeSlidUp(false);
+          }
+        }
+
+        pullDownBtn.addEventListener("pointerup", finishDragDown);
+        pullDownBtn.addEventListener("pointercancel", finishDragDown);
+        pullDownBtn.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setYoutubeSlidUp(false);
+          }
+        });
+      }
     })();
 
     document.getElementById("btn-open-admin").addEventListener("click", () => document.getElementById("admin-modal").classList.remove("hidden"));
