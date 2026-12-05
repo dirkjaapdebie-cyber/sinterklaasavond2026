@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sinterklaas Mysterie</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Sinterklaas Cluedo — Het Beroepen Mysterie</title>
   <style>
     :root {
       --bg-dark: #1d080f;
@@ -612,48 +613,116 @@
       z-index: 200;
     }
 
-    /* ============================================================
-       NIEUW: YouTube "groot scherm" overlay (alleen in TV-modus)
-       ============================================================ */
-    #tv-video-overlay {
+    /* TV GROOT SCHERM YOUTUBE CURTAIN */
+    .tv-yt-curtain {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background: radial-gradient(circle at top, #2a0810 0%, #0d0205 90%);
+      z-index: 80;
+      background: radial-gradient(circle at top, #350d1b 0%, #120409 85%);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      gap: 18px;
-      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(0);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
-    #tv-video-overlay.slid {
-      transform: translateY(105%);
+    .tv-yt-curtain.dragging {
+      transition: none;
+    }
+    .tv-yt-curtain.slid-up {
+      transform: translateY(-100%);
       pointer-events: none;
     }
-    .tv-video-frame {
-      width: min(1200px, 94vw, calc(76vh * 16 / 9));
-      aspect-ratio: 16 / 9;
+    .tv-yt-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: rgba(15, 3, 8, 0.92);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tv-yt-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #86efac;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tv-yt-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tv-yt-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+    }
+    .tv-yt-setup {
+      width: 100%;
+      max-width: 580px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .tv-yt-player-wrap {
+      width: 100%;
+      height: 100%;
       background: #000;
+      border: 2px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 12px 48px rgba(0,0,0,0.75), 0 0 0 2px rgba(245,158,11,0.35);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
     }
-    .tv-video-frame iframe {
+    .tv-yt-player-wrap iframe {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
     }
-    #btn-show-video {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 95;
-      padding: 12px 20px;
-      font-size: 1rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    .tv-yt-handle {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(45, 13, 24, 0.96), rgba(20, 4, 10, 0.98));
+      border-top: 2px solid var(--gold);
+      padding: 8px 16px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .tv-yt-handle:active {
+      cursor: grabbing;
+    }
+    .tv-yt-pill {
+      width: 56px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--gold-light);
+      opacity: 0.85;
+    }
+    .tv-yt-handle-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.2px;
     }
   </style>
 </head>
@@ -661,8 +730,8 @@
   <canvas id="confetti-canvas" class="hidden"></canvas>
 
   <div id="login-screen">
-    <div class="hero-badge">🎁 Sinterklaas Mysterie — 7 Spelers</div>
-    <h1 id="login-title" style="margin: 6px 0; color: var(--gold-light); user-select: none;">🔍 Sinterklaas Mysterie</h1>
+    <div class="hero-badge">🎁 Sinterklaas Surprise Editie — 7 Spelers</div>
+    <h1 id="login-title" style="margin: 6px 0; color: var(--gold-light); user-select: none;">🔍 Sinterklaas Cluedo</h1>
     <p class="small-muted" style="font-size:0.95rem;">
       Op Hilverbeek 14 in Ede is een moord gepleegd!! Elk van de 7 gasten krijgt een eigen beroep, geheime kaarten en een digitaal detectiveblad. Houd jouw geheime kaarten ook echt geheim. Doorzoek de kamers van de Hilverbeek en vind uit: Wie is de moordenaar? Waar is de moord gepleegd? En waarmee is de moord gepleegd?
     </p>
@@ -702,7 +771,11 @@
         <strong id="app-title" style="color:var(--gold-light); user-select: none;">🔍 Sinterklaas Cluedo</strong>
         <span id="header-identity" class="role-pill"></span>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div id="tv-yt-topbar-controls" class="hidden" style="display:flex; gap:6px; align-items:center;">
+          <button id="btn-tv-yt-toggle-play" class="btn-ghost hidden" title="Pauzeer of hervat YouTube">⏸️ Pauze YT</button>
+          <button id="btn-tv-yt-show" class="btn-ghost" style="border-color:var(--gold); color:var(--gold-light);">⬇️ YouTube omlaag</button>
+        </div>
         <button id="btn-open-admin" class="btn-ghost hidden" title="Beheer">⚙️</button>
         <button id="btn-logout" class="btn-ghost">Uitloggen</button>
       </div>
@@ -753,26 +826,59 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       NIEUW: YouTube "groot scherm" overlay (repeat, alleen TV)
-       ============================================================ -->
-  <div id="tv-video-overlay" class="hidden">
-    <div class="tv-video-frame">
-      <iframe
-        id="tv-video-iframe"
-        src="https://www.youtube.com/embed/RuB9_m7lgXY?loop=1&playlist=RuB9_m7lgXY&rel=0&modestbranding=1&enablejsapi=1"
-        title="Sinterklaas Avond Video"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowfullscreen></iframe>
+  <!-- TV GROOT SCHERM YOUTUBE CURTAIN -->
+  <div id="tv-youtube-curtain" class="tv-yt-curtain hidden">
+    <div class="tv-yt-topbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <strong style="color:var(--gold-light);">📺 Groot Scherm — YouTube</strong>
+        <span id="tv-yt-repeat-badge" class="tv-yt-badge hidden">🔁 Repeatstand aan</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <label class="tv-yt-check-label" title="Pauzeer de video automatisch wanneer je YouTube omhoog schuift">
+          <input type="checkbox" id="tv-yt-autopause" />
+          <span>Pauzeer bij omhoog schuiven</span>
+        </label>
+        <button id="btn-tv-yt-edit" class="btn-ghost hidden" style="padding:6px 10px; font-size:0.84rem;">✏️ Link wijzigen</button>
+        <button id="btn-tv-yt-logout" class="btn-ghost" style="padding:6px 10px; font-size:0.84rem;">Uitloggen</button>
+      </div>
     </div>
-    <button id="btn-show-board" class="btn-gold" type="button" style="padding:14px 26px; font-size:1.05rem;">
-      ⬇️ Schuif scherm naar beneden — toon plattegrond
-    </button>
-  </div>
 
-  <button id="btn-show-video" class="btn-gold hidden" type="button">
-    ⬆️ Toon video (repeat)
-  </button>
+    <div class="tv-yt-stage">
+      <div id="tv-yt-setup" class="tv-yt-setup">
+        <div style="font-size:2.4rem; margin-bottom:6px;">📺🔁</div>
+        <h2 style="margin:0 0 8px; color:var(--gold-light);">YouTube in Repeatstand</h2>
+        <p class="small-muted" style="margin:0 0 14px; font-size:0.95rem;">
+          Plak hier een YouTube-link (of afspeellijst). Deze blijft de hele avond automatisch op repeat afspelen.
+          Als jouw surprise aan de beurt is, schuif je het scherm omhoog om de plattegrond van het huis te tonen!
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="tv-yt-url-input" class="modal-input" style="flex:1; min-width:220px; margin:0;" type="text"
+                 placeholder="https://www.youtube.com/watch?v=... of youtu.be/..." />
+          <button id="btn-tv-yt-load" class="btn-gold">▶️ Start in Repeat</button>
+        </div>
+        <div id="tv-yt-error" class="small-muted" style="color:#fca5a5; margin-top:8px;"></div>
+        <div id="tv-yt-cancel-wrap" class="hidden" style="margin-top:10px;">
+          <button id="btn-tv-yt-cancel-edit" class="btn-ghost" style="font-size:0.85rem;">Terug naar video</button>
+        </div>
+      </div>
+
+      <div id="tv-yt-player-wrap" class="tv-yt-player-wrap hidden">
+        <iframe id="tv-yt-iframe"
+                src=""
+                title="YouTube Sinterklaas Groot Scherm"
+                frameborder="0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div id="tv-yt-handle" class="tv-yt-handle" role="button" tabindex="0"
+         title="Sleep of klik om YouTube omhoog te schuiven en de plattegrond te tonen">
+      <div class="tv-yt-pill"></div>
+      <div class="tv-yt-handle-text">⬆️ Schuif omhoog — Toon plattegrond van het huis</div>
+    </div>
+  </div>
 
   <!-- ADMIN MODAL -->
   <div id="admin-modal" class="modal-backdrop hidden">
@@ -909,9 +1015,9 @@
 
     // 👑 OPTIONEEEL VOORAF INVULLEN (of tijdens de avond via ?beheer=1 -> 🔐 Sint-Geheim, code 0512):
     const DEFAULT_VIP_NAME = "";
-    const DEFAULT_FORCED_ROOM = "";
-    const DEFAULT_FORCED_SUSPECT = "";
-    const DEFAULT_FORCED_ATTR = "";
+    const DEFAULT_FORCED_ROOM = "";    // bijv. "huiskamer", "schoorsteen", "pakjeskamer", etc.
+    const DEFAULT_FORCED_SUSPECT = ""; // bijv. "tandarts", "agent", etc. (leeg = willekeurig)
+    const DEFAULT_FORCED_ATTR = "";    // bijv. "tandartsboor", "handboeien", etc. (leeg = willekeurig)
     const DEFAULT_TIP_POEM_1 = `Psst... Sint keek stiekem even met je mee,
 En schrijft alleen voor jou dit rijmpje, heel tevree:
 De juiste kamer is {kamer} — onthoud dat maar goed,
@@ -1049,8 +1155,13 @@ Doe snel een beschuldiging en maak jezelf blij!`;
     let lastActionBoxKey = "";
     let confettiActive = false;
     let shownWinModalGameId = null;
-    // NIEUW: state voor het "grote scherm" met de YouTube-video
-    let videoSlid = false;
+
+    // TV Groot Scherm YouTube state
+    let tvYtSlidUp = localStorage.getItem("cluedo_tv_yt_hidden") === "1";
+    let tvYtAutoPause = localStorage.getItem("cluedo_tv_yt_autopause") === "1";
+    let tvYtPaused = false;
+    let tvYtEditing = false;
+    let currentLoadedYtSrc = "";
 
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("mode") === "tv") {
@@ -1076,6 +1187,160 @@ Doe snel een beschuldiging en maak jezelf blij!`;
     }
     document.getElementById("login-title").addEventListener("click", handleSecretTitleTap);
     document.getElementById("app-title").addEventListener("click", handleSecretTitleTap);
+
+    function parseYouTubeInput(raw) {
+      const s = (raw || "").trim();
+      if (!s) return null;
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) {
+        return { videoId: s, listId: null };
+      }
+      try {
+        const withProto = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+        const u = new URL(withProto);
+        const host = u.hostname.replace(/^www\./, "").toLowerCase();
+        const listId = u.searchParams.get("list");
+        let videoId = null;
+
+        if (host === "youtu.be") {
+          const seg = u.pathname.split("/").filter(Boolean)[0];
+          if (seg && /^[a-zA-Z0-9_-]{11}$/.test(seg)) videoId = seg;
+        } else if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+          const vParam = u.searchParams.get("v");
+          if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) {
+            videoId = vParam;
+          } else {
+            const parts = u.pathname.split("/").filter(Boolean);
+            if (parts.length >= 2 && ["embed", "shorts", "live", "v"].includes(parts[0])) {
+              if (/^[a-zA-Z0-9_-]{11}$/.test(parts[1])) videoId = parts[1];
+            }
+          }
+        }
+
+        if (!videoId && !listId) return null;
+        return { videoId, listId: listId || null };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildYouTubeEmbedUrl(parsed) {
+      if (!parsed) return "";
+      const originParam = (location.protocol === "http:" || location.protocol === "https:")
+        ? `&origin=${encodeURIComponent(location.origin)}`
+        : "";
+      if (parsed.videoId && (!parsed.listId || /^RD/i.test(parsed.listId))) {
+        return `https://www.youtube.com/embed/${encodeURIComponent(parsed.videoId)}?autoplay=1&loop=1&playlist=${encodeURIComponent(parsed.videoId)}&rel=0&playsinline=1&enablejsapi=1${originParam}`;
+      }
+      if (parsed.videoId && parsed.listId) {
+        return `https://www.youtube.com/embed/${encodeURIComponent(parsed.videoId)}?list=${encodeURIComponent(parsed.listId)}&autoplay=1&loop=1&rel=0&playsinline=1&enablejsapi=1${originParam}`;
+      }
+      if (parsed.listId) {
+        return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(parsed.listId)}&autoplay=1&loop=1&rel=0&playsinline=1&enablejsapi=1${originParam}`;
+      }
+      return "";
+    }
+
+    function sendYtCommand(func) {
+      const iframe = document.getElementById("tv-yt-iframe");
+      if (!iframe || !iframe.contentWindow || !currentLoadedYtSrc) return;
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
+      } catch (e) {}
+    }
+
+    function updateYtTopbarButtons() {
+      const togglePlayBtn = document.getElementById("btn-tv-yt-toggle-play");
+      if (!togglePlayBtn) return;
+      if (clientMode === "tv" && currentLoadedYtSrc) {
+        togglePlayBtn.classList.remove("hidden");
+        togglePlayBtn.textContent = tvYtPaused ? "▶️ Hervat YT" : "⏸️ Pauze YT";
+      } else {
+        togglePlayBtn.classList.add("hidden");
+      }
+    }
+
+    function syncTvYoutubeState() {
+      const curtain = document.getElementById("tv-youtube-curtain");
+      const topbarCtrls = document.getElementById("tv-yt-topbar-controls");
+      const iframe = document.getElementById("tv-yt-iframe");
+      const setupEl = document.getElementById("tv-yt-setup");
+      const playerWrap = document.getElementById("tv-yt-player-wrap");
+      const repeatBadge = document.getElementById("tv-yt-repeat-badge");
+      const editBtn = document.getElementById("btn-tv-yt-edit");
+      const cancelWrap = document.getElementById("tv-yt-cancel-wrap");
+      const autoPauseCb = document.getElementById("tv-yt-autopause");
+
+      if (clientMode !== "tv") {
+        curtain.classList.add("hidden");
+        topbarCtrls.classList.add("hidden");
+        if (currentLoadedYtSrc !== "") {
+          currentLoadedYtSrc = "";
+          iframe.src = "";
+          tvYtPaused = false;
+        }
+        return;
+      }
+
+      curtain.classList.remove("hidden");
+      topbarCtrls.classList.remove("hidden");
+      curtain.classList.toggle("slid-up", tvYtSlidUp);
+      if (autoPauseCb) autoPauseCb.checked = tvYtAutoPause;
+
+      const savedRaw = localStorage.getItem("cluedo_tv_yt_url") || "";
+      const parsed = parseYouTubeInput(savedRaw);
+      const desiredSrc = parsed ? buildYouTubeEmbedUrl(parsed) : "";
+
+      if (desiredSrc && desiredSrc !== currentLoadedYtSrc) {
+        currentLoadedYtSrc = desiredSrc;
+        iframe.src = desiredSrc;
+        tvYtPaused = false;
+      } else if (!desiredSrc && currentLoadedYtSrc !== "") {
+        currentLoadedYtSrc = "";
+        iframe.src = "";
+        tvYtPaused = false;
+      }
+
+      const hasVideo = Boolean(desiredSrc);
+      const showSetup = !hasVideo || tvYtEditing;
+      setupEl.classList.toggle("hidden", !showSetup);
+      playerWrap.classList.toggle("hidden", showSetup || !hasVideo);
+      repeatBadge.classList.toggle("hidden", !hasVideo);
+      editBtn.classList.toggle("hidden", !hasVideo || tvYtEditing);
+      cancelWrap.classList.toggle("hidden", !hasVideo || !tvYtEditing);
+
+      updateYtTopbarButtons();
+    }
+
+    function setYoutubeSlidUp(nextSlidUp) {
+      tvYtSlidUp = Boolean(nextSlidUp);
+      localStorage.setItem("cluedo_tv_yt_hidden", tvYtSlidUp ? "1" : "0");
+      if (tvYtAutoPause && currentLoadedYtSrc) {
+        if (tvYtSlidUp) {
+          sendYtCommand("pauseVideo");
+          tvYtPaused = true;
+        } else {
+          sendYtCommand("playVideo");
+          tvYtPaused = false;
+        }
+      }
+      syncTvYoutubeState();
+    }
+
+    function loadTvYoutubeFromInput() {
+      const raw = document.getElementById("tv-yt-url-input").value.trim();
+      const parsed = parseYouTubeInput(raw);
+      const errEl = document.getElementById("tv-yt-error");
+      if (!parsed) {
+        errEl.textContent = "⚠️ Vul een geldige YouTube-link of 11-teken video-ID in.";
+        return;
+      }
+      errEl.textContent = "";
+      localStorage.setItem("cluedo_tv_yt_url", raw);
+      tvYtEditing = false;
+      tvYtSlidUp = false;
+      localStorage.setItem("cluedo_tv_yt_hidden", "0");
+      syncTvYoutubeState();
+    }
 
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, s => ({
@@ -1492,4 +1757,1209 @@ Doe snel een beschuldiging en maak jezelf blij!`;
           <span class="small-muted" style="color:#fde68a;">${Math.min(level, 3)}/3</span>
         </div>
         ${cards.join("")}
-        ${level >= 3 ? `<div style="margin-top:8px; color:#86efac; font
+        ${level >= 3 ? `<div style="margin-top:8px; color:#86efac; font-weight:700; font-size:0.88rem;">✨ Je hebt alle 3 de rijmpjes! Klik in je beurt op "⚖️ Beschuldigen" en vul de antwoorden in om te winnen!</div>` : ""}
+      `;
+      box.classList.remove("hidden");
+    }
+
+    function openWinPoemModal() {
+      if (!gameState || gameState.status !== "WON") return;
+      const env = gameState.secretEnvelope;
+      const winSeat = gameState.winner !== null ? gameState.seats[gameState.winner] : null;
+      const winRole = winSeat ? ROLE_MAP[winSeat.roleId] : null;
+      const roomCard = CARD_MAP[env.room];
+
+      document.getElementById("win-modal-title").textContent =
+        `🎉 ${winSeat ? `${winSeat.playerName} (${winRole.name})` : "De Winnares"} heeft het opgelost!`;
+
+      document.getElementById("win-modal-gift-spot").innerHTML = `
+        <div style="font-size:1.08rem; font-weight:800; color:#86efac;">
+          📍 Het slachtoffer ligt in: ${roomCard.emoji} ${esc(roomCard.name)}!
+        </div>
+        <div class="small-muted" style="color:#fde68a; margin-top:4px;">
+          🎁 Zoek snel in deze ruimte — daar ligt jouw Sinterklaascadeau verstopt!
+        </div>
+      `;
+
+      document.getElementById("win-modal-cards").innerHTML = [CARD_MAP[env.suspect], CARD_MAP[env.attribute], roomCard].map(c => `
+        <div class="clue-card">
+          <div class="clue-card-type">${c.type}</div>
+          ${cardImgHTML(c)}
+          <div class="clue-card-title">${esc(c.name)}</div>
+        </div>
+      `).join("");
+
+      const poemWrap = document.getElementById("win-modal-poem-wrap");
+      const poemText = (gameState.poem || "").trim();
+      if (poemText) {
+        document.getElementById("win-modal-poem").textContent = poemText;
+        poemWrap.classList.remove("hidden");
+      } else {
+        poemWrap.classList.add("hidden");
+      }
+
+      document.getElementById("win-poem-modal").classList.remove("hidden");
+    }
+
+    function renderTurnAndActions() {
+      const bannerEl = document.getElementById("turn-banner");
+      const actionBox = document.getElementById("player-action-box");
+      const statusSide = document.getElementById("status-side-panel");
+      if (!gameState) return;
+
+      renderVipSecretHint();
+
+      if (gameState.status === "LOBBY") {
+        const joinedCount = gameState.seats.filter(s => s.playerName).length;
+        bannerEl.className = "turn-banner";
+        bannerEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="color:var(--gold-light); font-size:1.05rem;">⏳ Wachten in de Lobby (${joinedCount}/7 spelers binnen)</strong>
+              <div class="small-muted">Je kunt alvast je 3 geheime kaarten bekijken en afstrepen op je detectiveblad!</div>
+            </div>
+            <button class="btn-green" data-action="start-game">▶️ Spel Starten!</button>
+          </div>
+        `;
+        actionBox.classList.add("hidden");
+        statusSide.classList.add("hidden");
+        lastActionBoxKey = "LOBBY";
+        return;
+      }
+
+      if (gameState.status === "WON" || gameState.status === "LOST") {
+        const env = gameState.secretEnvelope;
+        const winSeat = gameState.winner !== null ? gameState.seats[gameState.winner] : null;
+        const winRole = winSeat ? ROLE_MAP[winSeat.roleId] : null;
+        const roomCard = CARD_MAP[env.room];
+
+        bannerEl.className = "turn-banner my-turn";
+        bannerEl.innerHTML = gameState.status === "WON"
+          ? `<strong style="font-size:1.15rem; color:#86efac;">🎉 ${esc(winSeat.playerName)} (${winRole.name}) HEEFT HET MYSTERIE OPGELOST! 🎁</strong>`
+          : `<strong style="font-size:1.15rem; color:#fca5a5;">😱 Alle spelers liggen uit het spel!</strong>`;
+
+        if (gameState.status === "WON") {
+          if (!confettiActive) {
+            confettiActive = true;
+            startConfetti();
+          }
+          if (shownWinModalGameId !== gameState.gameId) {
+            shownWinModalGameId = gameState.gameId;
+            openWinPoemModal();
+          }
+        }
+
+        actionBox.classList.add("hidden");
+        lastActionBoxKey = gameState.status;
+        statusSide.classList.remove("hidden");
+        statusSide.innerHTML = `
+          <h3 style="margin:0 0 8px; color:var(--gold-light); text-align:center;">✉️ De Geheime Envelop</h3>
+          <div class="gift-spot-banner" style="text-align:center; padding:8px; margin:0 0 10px;">
+            <strong>📍 Slachtoffer &amp; Cadeau:</strong> ${roomCard.emoji} ${esc(roomCard.name)}
+          </div>
+          <div class="cards-grid">
+            ${[CARD_MAP[env.suspect], CARD_MAP[env.attribute], roomCard].map(c => `
+              <div class="clue-card">
+                <div class="clue-card-type">${c.type}</div>
+                ${cardImgHTML(c)}
+                <div class="clue-card-title">${esc(c.name)}</div>
+              </div>
+            `).join("")}
+          </div>
+          ${gameState.status === "WON" ? `<button class="btn-green" style="width:100%; margin-top:12px;" data-action="show-win-modal">📜 Toon Gedicht &amp; Confettischerm</button>` : ""}
+          <button class="btn-gold" style="width:100%; margin-top:8px;" data-action="new-game">🔄 Nieuw Spel Starten</button>
+        `;
+        return;
+      }
+
+      confettiActive = false;
+      statusSide.classList.add("hidden");
+
+      const activeSeat = gameState.seats[gameState.turnIndex];
+      const activeRole = ROLE_MAP[activeSeat.roleId];
+      const isMyTurn = (clientMode === "player" && mySeatIndex === gameState.turnIndex);
+
+      let statusLine = "";
+      if (gameState.phase === "ROLL_OR_PASSAGE") {
+        statusLine = "Moet dobbelen (of geheime gang gebruiken).";
+      } else if (gameState.phase === "MOVE") {
+        statusLine = `Gooide ${gameState.dice[0]} + ${gameState.dice[1]} = <strong>${gameState.stepsLeft} stappen</strong>. Kiest een route...`;
+      } else if (gameState.phase === "SUGGEST_OR_END") {
+        statusLine = `Staat in <strong>${ROOM_MAP[activeSeat.roomId].name}</strong> en kan een vermoeden uitspreken.`;
+      } else if (gameState.phase === "REFUTING") {
+        const sug = gameState.suggestion;
+        const checker = gameState.seats[sug.checkingSeatIndex];
+        const checkerRole = ROLE_MAP[checker.roleId];
+        statusLine = `Vermoeden: <strong>${ROLE_MAP[sug.suspectId].name}</strong> in <strong>${ROOM_MAP[sug.roomId].name}</strong> met <strong>${CARD_MAP[sug.attributeId].name}</strong>.<br>⏳ Wachten op weerlegging door <strong>${esc(checker.playerName || checkerRole.name)}</strong> (${checkerRole.name})...`;
+      } else if (gameState.phase === "END_OR_ACCUSE") {
+        statusLine = "Beurt bijna klaar (mag nog een beschuldiging doen of beurt doorgeven).";
+      }
+
+      bannerEl.className = `turn-banner ${isMyTurn ? "my-turn" : ""}`;
+      bannerEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="turn-thumb" style="background:${activeRole.color}; color:${activeRole.textColor}; border-color:${activeRole.color};">
+              ${roleThumbHTML(activeRole)}
+            </div>
+            <div>
+              <div style="font-size:0.82rem; color:var(--gold-light); text-transform:uppercase; font-weight:700;">
+                ${isMyTurn ? "🟢 JIJ BENT AAN DE BEURT!" : "Beurt van:"}
+              </div>
+              <div style="font-size:1.08rem; font-weight:800;">
+                ${esc(activeSeat.playerName || activeRole.name)} <span class="small-muted">(${activeRole.name})</span>
+              </div>
+              <div class="small-muted" style="margin-top:3px; color:#fff;">${statusLine}</div>
+            </div>
+          </div>
+          ${gameState.dice ? `
+            <div class="dice-row">
+              <div class="die">${gameState.dice[0]}</div>
+              <div class="die">${gameState.dice[1]}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      if (clientMode !== "player" || mySeatIndex === null) {
+        actionBox.classList.add("hidden");
+        lastActionBoxKey = "NO_PLAYER";
+        return;
+      }
+
+      const newKey = `${gameState.gameId}|${gameState.status}|${gameState.turnIndex}|${gameState.phase}|${gameState.stepsLeft}|${gameState.suggestion?.checkingSeatIndex}|${gameState.suggestion?.revealedCard}|${mySeatIndex}|${gameState.vipHintsUnlocked}`;
+      if (newKey === lastActionBoxKey) return;
+      lastActionBoxKey = newKey;
+
+      const mySeat = gameState.seats[mySeatIndex];
+      let actionHTML = "";
+
+      if (gameState.phase === "REFUTING" && gameState.suggestion?.checkingSeatIndex === mySeatIndex) {
+        const sug = gameState.suggestion;
+        const suggester = gameState.seats[sug.bySeatIndex];
+        const matchingIds = [sug.suspectId, sug.attributeId, sug.roomId].filter(id => mySeat.cards.includes(id));
+
+        actionHTML = `
+          <div style="background:rgba(59,130,246,0.22); border:2px solid #60a5fa; border-radius:12px; padding:12px;">
+            <strong style="color:#bfdbfe; font-size:1rem;">🕵️ Jouw reactie gevraagd!</strong>
+            <p style="margin:6px 0 10px; font-size:0.9rem;">
+              <strong>${esc(suggester.playerName || ROLE_MAP[suggester.roleId].name)}</strong> vermoedt:<br>
+              <em>${ROLE_MAP[sug.suspectId].name} + ${CARD_MAP[sug.attributeId].name} + ${ROOM_MAP[sug.roomId].name}</em>
+            </p>
+            ${matchingIds.length > 0 ? `
+              <div class="small-muted" style="margin-bottom:8px; color:#fde68a;">Kies 1 kaart om <strong>stiekem</strong> te laten zien:</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${matchingIds.map(cid => `
+                  <button class="btn-gold" data-action="reveal-card" data-card="${cid}">
+                    👁️ Toon ${CARD_MAP[cid].emoji} ${esc(CARD_MAP[cid].name)}
+                  </button>
+                `).join("")}
+              </div>
+            ` : `
+              <div class="small-muted" style="margin-bottom:8px;">Je hebt geen van deze drie kaarten in je hand.</div>
+              <button class="btn-ghost" style="width:100%; border-color:#60a5fa;" data-action="pass-refute">
+                ❌ Ik heb niets (Doorgeven)
+              </button>
+            `}
+          </div>
+        `;
+      } else if (isMyTurn) {
+        if (gameState.phase === "ROLL_OR_PASSAGE") {
+          const curRoom = mySeat.roomId ? ROOM_MAP[mySeat.roomId] : null;
+          actionHTML = `
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-gold" style="flex:1; min-width:150px;" data-action="roll-dice">🎲 Dobbelen (2 dobbelstenen)</button>
+              ${curRoom && curRoom.passageTo ? `
+                <button class="btn-ghost" style="border-color:#93c5fd; color:#bfdbfe;" data-action="use-passage">
+                  🕳️ Geheime gang naar ${ROOM_MAP[curRoom.passageTo].name}
+                </button>
+              ` : ""}
+              ${mySeat.wasPulledToRoom && curRoom ? `
+                <button class="btn-green" data-action="stay-suggest">
+                  💬 Blijf in ${curRoom.name} &amp; Spreek Vermoeden uit
+                </button>
+              ` : ""}
+              <button class="btn-red" data-action="open-accuse">⚖️ Beschuldigen</button>
+            </div>
+          `;
+        } else if (gameState.phase === "MOVE") {
+          const reach = computeReachable(mySeat, gameState.stepsLeft, gameState.seats);
+          const roomBtns = Object.keys(reach.reachableRooms).map(rid => `
+            <button class="btn-gold" data-action="move-room" data-room="${rid}">
+              🚪 Ga naar ${ROOM_MAP[rid].emoji} ${ROOM_MAP[rid].name}
+            </button>
+          `).join("");
+          const stuck = Object.keys(reach.reachableRooms).length === 0 && Object.keys(reach.reachableHalls).length === 0;
+          actionHTML = `
+            <div style="background:rgba(34,197,94,0.12); border:1px solid #4ade80; border-radius:12px; padding:10px;">
+              <div style="font-weight:700; margin-bottom:6px;">Je mag ${gameState.stepsLeft} vakjes lopen!</div>
+              <div class="small-muted" style="margin-bottom:8px;">Tik op een oplichtende kamer of groen vakje op het bord hieronder${roomBtns ? ", of kies direct een bereikbare kamer:" : ":"}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${roomBtns}
+                ${stuck ? `<button class="btn-ghost" data-action="end-turn">Vastgelopen — Beurt doorgeven</button>` : ""}
+              </div>
+            </div>
+          `;
+        } else if (gameState.phase === "SUGGEST_OR_END") {
+          const curRoom = ROOM_MAP[mySeat.roomId];
+          actionHTML = `
+            <div class="form-grid" style="border:1px solid var(--gold);">
+              <strong style="color:var(--gold-light);">🔎 Vermoeden uitspreken in ${curRoom.emoji} ${curRoom.name}</strong>
+              <div>
+                <label class="small-muted">Verdachte:</label>
+                <select id="suggest-suspect" class="game-select">
+                  ${ROLES.map(r => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="small-muted">Attribuut:</label>
+                <select id="suggest-attribute" class="game-select">
+                  ${ATTRIBUTES.map(a => `<option value="${a.id}">${a.emoji} ${a.name}</option>`).join("")}
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-gold" style="flex:1;" data-action="submit-suggestion">🗣️ Spreek Vermoeden uit</button>
+                <button class="btn-red" data-action="open-accuse">⚖️ Beschuldigen</button>
+                <button class="btn-ghost" data-action="end-turn">Beurt overslaan</button>
+              </div>
+            </div>
+          `;
+        } else if (gameState.phase === "END_OR_ACCUSE") {
+          const sug = gameState.suggestion;
+          let revealBanner = "";
+          if (sug && sug.bySeatIndex === mySeatIndex) {
+            if (sug.revealedCard) {
+              const revSeat = gameState.seats[sug.revealedBySeatIndex];
+              const card = CARD_MAP[sug.revealedCard];
+              revealBanner = `
+                <div style="background:rgba(245,158,11,0.22); border:1px solid var(--gold); border-radius:10px; padding:10px; margin-bottom:8px;">
+                  🤫 <strong>${esc(revSeat.playerName || ROLE_MAP[revSeat.roleId].name)}</strong> liet jou stiekem zien:
+                  <strong style="color:var(--gold-light);">${card.emoji} ${esc(card.name)}</strong>
+                </div>
+              `;
+            } else {
+              revealBanner = `
+                <div style="background:rgba(239,68,68,0.18); border:1px solid #f87171; border-radius:10px; padding:10px; margin-bottom:8px;">
+                  😲 <strong>Niemand</strong> kon jouw vermoeden weerleggen!
+                </div>
+              `;
+            }
+          }
+          actionHTML = `
+            ${revealBanner}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-green" style="flex:1;" data-action="end-turn">✅ Beurt Afronden</button>
+              <button class="btn-red" data-action="open-accuse">⚖️ Officiële Beschuldiging doen</button>
+            </div>
+          `;
+        }
+      }
+
+      if (actionHTML) {
+        actionBox.innerHTML = actionHTML;
+        actionBox.classList.remove("hidden");
+      } else {
+        actionBox.classList.add("hidden");
+      }
+    }
+
+    function renderNotesOnly() {
+      if (clientMode !== "player" || mySeatIndex === null || !gameState) return;
+      const mySeat = gameState.seats[mySeatIndex];
+      const myNotes = (allNotes?.[gameState.gameId]?.[mySeatIndex]) || {};
+
+      const renderGroup = (title, items) => `
+        <div class="sheet-section">
+          <h4>${title}</h4>
+          ${items.map(item => {
+            const isOwn = mySeat.cards.includes(item.id);
+            const state = isOwn ? "own" : (myNotes[item.id] || "");
+            let badgeText = "⬜ Open";
+            let badgeCls = "";
+            if (isOwn) { badgeText = "✅ Mijn kaart"; badgeCls = "mark-yes"; }
+            else if (state === "no") { badgeText = "❌ Gezien"; badgeCls = "mark-no"; }
+            else if (state === "maybe") { badgeText = "❓ Verdacht"; badgeCls = "mark-maybe"; }
+            else if (state === "yes") { badgeText = "⭐ Dader!"; badgeCls = "mark-yes"; }
+
+            return `
+              <div class="sheet-row ${isOwn ? "own-card" : ""}" ${isOwn ? "" : `data-action="toggle-note" data-card="${item.id}"`}>
+                <span>${item.emoji} ${esc(item.name)}</span>
+                <span class="mark-badge ${badgeCls}">${badgeText}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.getElementById("tab-notes").innerHTML = `
+        <p class="small-muted" style="margin:0 0 10px;">
+          Tik op een regel om te wisselen tussen: ⬜ Open → ❌ Gezien → ❓ Verdacht → ⭐ Dader!
+        </p>
+        ${renderGroup("Verdachten (7)", ROLES)}
+        ${renderGroup("Attributen (7)", ATTRIBUTES)}
+        ${renderGroup("Kamers (10)", ROOMS)}
+      `;
+    }
+
+    function renderPlayerSide() {
+      const playerSide = document.getElementById("player-side-panel");
+      const tvLogPanel = document.getElementById("tv-log-panel");
+
+      if (clientMode === "tv") {
+        playerSide.classList.add("hidden");
+        tvLogPanel.classList.remove("hidden");
+        document.getElementById("tv-log-list").innerHTML = renderLogsHTML();
+        return;
+      }
+
+      tvLogPanel.classList.add("hidden");
+      if (mySeatIndex === null || !gameState) {
+        playerSide.classList.add("hidden");
+        return;
+      }
+      playerSide.classList.remove("hidden");
+
+      const mySeat = gameState.seats[mySeatIndex];
+      document.getElementById("tab-cards").innerHTML = `
+        <p class="small-muted" style="margin:0 0 10px;">
+          Dit zijn jouw <strong>3 geheime kaarten</strong>. Deze zitten zeker NIET in de envelop!
+        </p>
+        <div class="cards-grid">
+          ${mySeat.cards.map(cid => {
+            const c = CARD_MAP[cid];
+            return `
+              <div class="clue-card">
+                <div class="clue-card-type">${c.type}</div>
+                ${cardImgHTML(c)}
+                <div class="clue-card-title">${esc(c.name)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      renderNotesOnly();
+      document.getElementById("tab-logs").innerHTML = `<div class="log-list">${renderLogsHTML()}</div>`;
+    }
+
+    function renderLogsHTML() {
+      const logs = gameState?.logs || [];
+      return logs.map(l => `<div class="log-item ${l.type || ""}">${esc(l.text)}</div>`).join("");
+    }
+
+    function renderRoster() {
+      if (!gameState) return;
+      const joined = gameState.seats.filter(s => s.playerName).length;
+      document.getElementById("joined-count").textContent = `${joined} / 7 ingelogd`;
+
+      document.getElementById("roster-grid").innerHTML = gameState.seats.map(s => {
+        const r = ROLE_MAP[s.roleId];
+        const isCur = gameState.status === "PLAYING" && gameState.turnIndex === s.index;
+        return `
+          <div class="roster-card ${isCur ? "current" : ""}">
+            <div class="roster-dot" style="background:${r.color}; color:${r.textColor}; border-color:${r.color};">
+              ${roleThumbHTML(r)}
+            </div>
+            <div style="overflow:hidden;">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${s.playerName ? esc(s.playerName) : `<span style="opacity:0.5;">Nog vrij</span>`}
+              </div>
+              <div class="small-muted" style="font-size:0.74rem;">
+                ${r.name} ${s.eliminated ? "💀" : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminModalList() {
+      if (!gameState) return;
+      document.getElementById("admin-seats-list").innerHTML = gameState.seats.map(s => {
+        const r = ROLE_MAP[s.roleId];
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:6px 10px; border-radius:8px;">
+            <span>${r.emoji} <strong>${r.name}</strong>: ${s.playerName ? esc(s.playerName) : "<em>vrij</em>"}</span>
+            ${s.playerName ? `<button class="btn-ghost" style="padding:4px 8px; font-size:0.78rem;" data-action="kick-seat" data-seat="${s.index}">Vrijgeven</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const roomSel = document.getElementById("admin-room-select");
+      if (roomSel && roomSel.options.length === 0) {
+        roomSel.innerHTML = `<option value="">🎲 Willekeurig</option>` +
+          ROOMS.map(rm => `<option value="${rm.id}">${rm.emoji} ${rm.name}</option>`).join("");
+      }
+      if (roomSel && document.activeElement !== roomSel) roomSel.value = gameState.forcedRoom || "";
+
+      const suspSel = document.getElementById("admin-suspect-select");
+      if (suspSel && suspSel.options.length === 0) {
+        suspSel.innerHTML = `<option value="">🎲 Willekeurig</option>` +
+          ROLES.map(r => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("");
+      }
+      if (suspSel && document.activeElement !== suspSel) suspSel.value = gameState.forcedSuspect || "";
+
+      const attrSel = document.getElementById("admin-attr-select");
+      if (attrSel && attrSel.options.length === 0) {
+        attrSel.innerHTML = `<option value="">🎲 Willekeurig</option>` +
+          ATTRIBUTES.map(a => `<option value="${a.id}">${a.emoji} ${a.name}</option>`).join("");
+      }
+      if (attrSel && document.activeElement !== attrSel) attrSel.value = gameState.forcedAttr || "";
+
+      const bindVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = val;
+      };
+      bindVal("admin-vip-input", gameState.vipName || "");
+      bindVal("admin-tip1-input", gameState.tipPoem1 ?? DEFAULT_TIP_POEM_1);
+      bindVal("admin-tip2-input", gameState.tipPoem2 ?? DEFAULT_TIP_POEM_2);
+      bindVal("admin-tip3-input", gameState.tipPoem3 ?? DEFAULT_TIP_POEM_3);
+      bindVal("admin-poem-input", gameState.poem || "");
+
+      const vipStatus = document.getElementById("admin-vip-status");
+      if (vipStatus && gameState.secretEnvelope) {
+        const e = gameState.secretEnvelope;
+        vipStatus.innerHTML =
+          `VIP: <strong>${esc(gameState.vipName || "geen")}</strong> (${gameState.vipHintsUnlocked || 0}/3 rijmpjes)<br>` +
+          `Spiekbriefje envelop: <strong>${ROLE_MAP[e.suspect]?.name}</strong> • <strong>${ATTR_MAP[e.attribute]?.name}</strong> • <strong>${ROOM_MAP[e.room]?.name}</strong>`;
+      }
+    }
+
+    function renderAll() {
+      const loginScreen = document.getElementById("login-screen");
+      const appScreen = document.getElementById("app-screen");
+      const mainLayout = document.getElementById("main-layout");
+
+      if (!clientMode || (clientMode === "player" && mySeatIndex === null)) {
+        loginScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        syncTvYoutubeState();
+        renderAdminModalList();
+        return;
+      }
+
+      loginScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      syncTvYoutubeState();
+
+      const headerId = document.getElementById("header-identity");
+      if (clientMode === "tv") {
+        mainLayout.classList.add("tv-layout");
+        headerId.innerHTML = "📺 8e Groot Scherm (Spelverloop)";
+        headerId.style.background = "rgba(245, 158, 11, 0.2)";
+      } else {
+        mainLayout.classList.remove("tv-layout");
+        const seat = gameState.seats[mySeatIndex];
+        const role = ROLE_MAP[seat.roleId];
+        headerId.innerHTML = `${role.emoji} ${esc(seat.playerName)} — ${role.name}`;
+        headerId.style.background = role.color;
+        headerId.style.color = role.textColor;
+      }
+
+      renderTurnAndActions();
+      renderBoard();
+      renderPlayerSide();
+      renderRoster();
+      renderAdminModalList();
+      checkPrivateRevealPopup();
+    }
+
+    function checkPrivateRevealPopup() {
+      if (clientMode !== "player" || mySeatIndex === null || !gameState) return;
+      const sug = gameState.suggestion;
+      if (gameState.phase === "END_OR_ACCUSE" && sug && sug.bySeatIndex === mySeatIndex && sug.revealedCard) {
+        const key = `${gameState.gameId}_${sug.bySeatIndex}_${sug.revealedCard}_${sug.revealedBySeatIndex}_${gameState.lastMoveId}`;
+        if (lastShownRevealKey !== key) {
+          lastShownRevealKey = key;
+          const revSeat = gameState.seats[sug.revealedBySeatIndex];
+          const card = CARD_MAP[sug.revealedCard];
+          document.getElementById("private-modal-title").textContent = "🤫 Geheime Aanwijzing!";
+          document.getElementById("private-modal-body").innerHTML = `
+            <p>${esc(revSeat.playerName || ROLE_MAP[revSeat.roleId].name)} heeft jou stiekem deze kaart getoond:</p>
+            <div style="max-width:170px; margin:12px auto;">
+              <div class="clue-card">
+                <div class="clue-card-type">${card.type}</div>
+                ${cardImgHTML(card)}
+                <div class="clue-card-title">${esc(card.name)}</div>
+              </div>
+            </div>
+            <p class="small-muted">Tip: Streep deze kaart direct af op je Detectiveblad!</p>
+          `;
+          document.getElementById("private-modal").classList.remove("hidden");
+        }
+      }
+    }
+
+    function triggerPathAnimationIfNew(data) {
+      if (!data.lastMoveId || data.lastMoveId === lastAnimatedMoveId) return;
+      lastAnimatedMoveId = data.lastMoveId;
+
+      if (!Array.isArray(data.lastPath) || data.lastPath.length <= 1 || data.lastMoveSeat === null) return;
+      if (animTimer) clearInterval(animTimer);
+
+      let step = 0;
+      const path = data.lastPath;
+      const seatIdx = data.lastMoveSeat;
+
+      animTimer = setInterval(() => {
+        if (step >= path.length) {
+          clearInterval(animTimer);
+          animTimer = null;
+          delete animOverrides[seatIdx];
+          renderBoard();
+          return;
+        }
+        const pt = path[step];
+        animOverrides[seatIdx] = { x: pt.x, y: pt.y, roomId: pt.roomId || null };
+        renderBoard();
+        step++;
+      }, 170);
+    }
+
+    function startConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#f59e0b", "#ef4444", "#22c55e", "#fde68a", "#ffffff", "#3b82f6"];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        r: 4 + Math.random() * 6,
+        d: 2 + Math.random() * 4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.04 + p.tilt) * 1.3;
+          if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+        });
+        frames++;
+        if (confettiActive && frames < 420) requestAnimationFrame(draw);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add("hidden"); }
+      }
+      draw();
+    }
+
+    async function ensureGameExists() {
+      await runTransaction(gameRef, cur => {
+        if (cur && cur.seats && cur.seats.length === 7) return cur;
+        return createFreshGameObject();
+      });
+    }
+
+    async function joinAsPlayer(rawName) {
+      const cleanName = rawName.trim();
+      if (!cleanName) return alert("Vul eerst je voornaam in!");
+      await ensureGameExists();
+
+      let assignedIdx = null;
+      let errMsg = null;
+
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        const existing = cur.seats.find(s => s.playerName && s.playerName.toLowerCase() === cleanName.toLowerCase());
+        if (existing) {
+          assignedIdx = existing.index;
+          return cur;
+        }
+        const freeSeats = cur.seats.filter(s => !s.playerName);
+        if (freeSeats.length === 0) {
+          errMsg = "Alle 7 rollen zijn al bezet! Gebruik je eerder gekozen naam, of kies het 8e Scherm.";
+          return;
+        }
+        const pick = freeSeats[Math.floor(Math.random() * freeSeats.length)];
+        cur.seats[pick.index].playerName = cleanName;
+        assignedIdx = pick.index;
+        addLog(cur, `👋 ${cleanName} doet mee als ${ROLE_MAP[pick.roleId].name}!`, "info");
+        return cur;
+      });
+
+      if (errMsg) return alert(errMsg);
+      if (assignedIdx !== null) {
+        clientMode = "player";
+        myPlayerName = cleanName;
+        mySeatIndex = assignedIdx;
+        localStorage.setItem("cluedo_mode", "player");
+        localStorage.setItem("cluedo_name", cleanName);
+        renderAll();
+      }
+    }
+
+    function autoResolveUnclaimedRefuters(cur) {
+      const sug = cur.suggestion;
+      while (cur.phase === "REFUTING") {
+        if (sug.checkingSeatIndex === sug.bySeatIndex) {
+          sug.revealedBySeatIndex = -1;
+          sug.revealedCard = null;
+          cur.phase = "END_OR_ACCUSE";
+          addLog(cur, "😲 Niemand aan tafel kon dit vermoeden weerleggen!", "suggest");
+          break;
+        }
+        const checker = cur.seats[sug.checkingSeatIndex];
+        if (checker.playerName) break;
+
+        const match = [sug.suspectId, sug.attributeId, sug.roomId].find(id => checker.cards.includes(id));
+        if (match) {
+          sug.revealedBySeatIndex = checker.index;
+          sug.revealedCard = match;
+          cur.phase = "END_OR_ACCUSE";
+          addLog(cur, `🤫 ${ROLE_MAP[checker.roleId].name} (automatisch) toonde 1 kaart aan ${cur.seats[sug.bySeatIndex].playerName || ROLE_MAP[cur.seats[sug.bySeatIndex].roleId].name}.`, "suggest");
+          break;
+        } else {
+          sug.passedSeats = [...(sug.passedSeats || []), checker.index];
+          sug.checkingSeatIndex = (checker.index + 1) % 7;
+        }
+      }
+    }
+
+    document.getElementById("btn-join-player").addEventListener("click", () => {
+      joinAsPlayer(document.getElementById("player-name-input").value);
+    });
+    document.getElementById("player-name-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") joinAsPlayer(e.target.value);
+    });
+    document.getElementById("btn-join-tv").addEventListener("click", () => {
+      clientMode = "tv";
+      localStorage.setItem("cluedo_mode", "tv");
+      renderAll();
+    });
+
+    function doLogout() {
+      clientMode = null;
+      mySeatIndex = null;
+      localStorage.removeItem("cluedo_mode");
+      renderAll();
+    }
+    document.getElementById("btn-logout").addEventListener("click", doLogout);
+    document.getElementById("btn-tv-yt-logout").addEventListener("click", doLogout);
+
+    // TV Groot Scherm YouTube controls & omhoog schuiven
+    document.getElementById("btn-tv-yt-load").addEventListener("click", loadTvYoutubeFromInput);
+    document.getElementById("tv-yt-url-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") loadTvYoutubeFromInput();
+    });
+    document.getElementById("btn-tv-yt-edit").addEventListener("click", () => {
+      tvYtEditing = true;
+      const input = document.getElementById("tv-yt-url-input");
+      input.value = localStorage.getItem("cluedo_tv_yt_url") || "";
+      document.getElementById("tv-yt-error").textContent = "";
+      syncTvYoutubeState();
+      setTimeout(() => input.focus(), 50);
+    });
+    document.getElementById("btn-tv-yt-cancel-edit").addEventListener("click", () => {
+      tvYtEditing = false;
+      syncTvYoutubeState();
+    });
+    document.getElementById("tv-yt-autopause").addEventListener("change", e => {
+      tvYtAutoPause = e.target.checked;
+      localStorage.setItem("cluedo_tv_yt_autopause", tvYtAutoPause ? "1" : "0");
+    });
+    document.getElementById("btn-tv-yt-show").addEventListener("click", () => {
+      setYoutubeSlidUp(false);
+    });
+    document.getElementById("btn-tv-yt-toggle-play").addEventListener("click", () => {
+      if (!currentLoadedYtSrc) return;
+      if (tvYtPaused) {
+        sendYtCommand("playVideo");
+        tvYtPaused = false;
+      } else {
+        sendYtCommand("pauseVideo");
+        tvYtPaused = true;
+      }
+      updateYtTopbarButtons();
+    });
+
+    (function setupYoutubeCurtainDrag() {
+      const handle = document.getElementById("tv-yt-handle");
+      const curtain = document.getElementById("tv-youtube-curtain");
+      const iframe = document.getElementById("tv-yt-iframe");
+      if (!handle || !curtain) return;
+
+      let dragging = false;
+      let startY = 0;
+      let lastDy = 0;
+      let maxUpwardDrag = 0;
+
+      handle.addEventListener("pointerdown", e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        dragging = true;
+        startY = e.clientY;
+        lastDy = 0;
+        maxUpwardDrag = 0;
+        curtain.classList.add("dragging");
+        if (iframe) iframe.style.pointerEvents = "none";
+        try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      handle.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dy = Math.min(0, e.clientY - startY);
+        lastDy = dy;
+        if (dy < maxUpwardDrag) maxUpwardDrag = dy;
+        curtain.style.transform = `translateY(${dy}px)`;
+      });
+
+      function finishDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        curtain.classList.remove("dragging");
+        curtain.style.transform = "";
+        if (iframe) iframe.style.pointerEvents = "";
+        try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+
+        if (maxUpwardDrag > -8 || lastDy < -70) {
+          setYoutubeSlidUp(true);
+        }
+      }
+
+      handle.addEventListener("pointerup", finishDrag);
+      handle.addEventListener("pointercancel", finishDrag);
+      handle.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setYoutubeSlidUp(true);
+        }
+      });
+    })();
+
+    document.getElementById("btn-open-admin").addEventListener("click", () => document.getElementById("admin-modal").classList.remove("hidden"));
+    document.getElementById("btn-open-admin-login").addEventListener("click", () => document.getElementById("admin-modal").classList.remove("hidden"));
+    document.getElementById("btn-close-admin").addEventListener("click", () => document.getElementById("admin-modal").classList.add("hidden"));
+    document.getElementById("btn-close-private").addEventListener("click", () => document.getElementById("private-modal").classList.add("hidden"));
+    document.getElementById("btn-cancel-accuse").addEventListener("click", () => document.getElementById("accuse-modal").classList.add("hidden"));
+    document.getElementById("btn-close-win-modal").addEventListener("click", () => document.getElementById("win-poem-modal").classList.add("hidden"));
+
+    document.getElementById("btn-unlock-sint").addEventListener("click", () => {
+      const panel = document.getElementById("sint-secret-panel");
+      if (!panel.classList.contains("hidden")) {
+        panel.classList.add("hidden");
+        return;
+      }
+      const pin = prompt("Voer spelleidercode in:");
+      if (pin === SINT_SECRET_PIN) {
+        panel.classList.remove("hidden");
+      } else if (pin !== null) {
+        alert("Verkeerde code!");
+      }
+    });
+
+    document.getElementById("btn-save-sint").addEventListener("click", async () => {
+      const nameVal = document.getElementById("admin-vip-input").value.trim();
+      const roomVal = document.getElementById("admin-room-select").value;
+      const suspectVal = document.getElementById("admin-suspect-select").value;
+      const attrVal = document.getElementById("admin-attr-select").value;
+      const tip1Val = document.getElementById("admin-tip1-input").value;
+      const tip2Val = document.getElementById("admin-tip2-input").value;
+      const tip3Val = document.getElementById("admin-tip3-input").value;
+      const poemVal = document.getElementById("admin-poem-input").value;
+
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        cur.vipName = nameVal;
+        cur.forcedRoom = roomVal;
+        cur.forcedSuspect = suspectVal;
+        cur.forcedAttr = attrVal;
+        cur.tipPoem1 = tip1Val;
+        cur.tipPoem2 = tip2Val;
+        cur.tipPoem3 = tip3Val;
+        cur.poem = poemVal;
+
+        forceEnvelopeCategory(cur, "room", roomVal);
+        forceEnvelopeCategory(cur, "suspect", suspectVal);
+        forceEnvelopeCategory(cur, "attribute", attrVal);
+        return cur;
+      });
+
+      alert("✅ Alle geheime Sint-instellingen en gedichtjes zijn opgeslagen!");
+    });
+
+    document.getElementById("btn-next-tip-vip").addEventListener("click", async () => {
+      let newLvl = 0;
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        cur.vipHintsUnlocked = Math.min(3, (cur.vipHintsUnlocked || 0) + 1);
+        newLvl = cur.vipHintsUnlocked;
+        return cur;
+      });
+      alert(`💌 Tip-gedichtje ${newLvl}/3 is nu zichtbaar op haar telefoon!`);
+    });
+
+    document.getElementById("btn-boost-vip").addEventListener("click", async () => {
+      await update(gameRef, { vipHintsUnlocked: 3 });
+      alert("🚀 Alle 3 de tip-gedichtjes staan nu direct op haar telefoon!");
+    });
+
+    document.getElementById("btn-admin-start").addEventListener("click", async () => {
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        cur.status = "PLAYING";
+        cur.phase = "ROLL_OR_PASSAGE";
+        addLog(cur, "🔔 Het spel is gestart! De Actrice mag als eerste gooien.", "info");
+        return cur;
+      });
+      document.getElementById("admin-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-admin-newgame").addEventListener("click", async () => {
+      if (!confirm("Weet je zeker dat je een compleet nieuw spel wilt schudden?")) return;
+      const fresh = createFreshGameObject({
+        vipName: gameState?.vipName ?? DEFAULT_VIP_NAME,
+        forcedRoom: gameState?.forcedRoom ?? DEFAULT_FORCED_ROOM,
+        forcedSuspect: gameState?.forcedSuspect ?? DEFAULT_FORCED_SUSPECT,
+        forcedAttr: gameState?.forcedAttr ?? DEFAULT_FORCED_ATTR,
+        tipPoem1: gameState?.tipPoem1 ?? DEFAULT_TIP_POEM_1,
+        tipPoem2: gameState?.tipPoem2 ?? DEFAULT_TIP_POEM_2,
+        tipPoem3: gameState?.tipPoem3 ?? DEFAULT_TIP_POEM_3,
+        poem: gameState?.poem ?? DEFAULT_POEM
+      });
+      await set(gameRef, fresh);
+      localStorage.removeItem("cluedo_name");
+      myPlayerName = "";
+      mySeatIndex = null;
+      shownWinModalGameId = null;
+      if (clientMode === "player") clientMode = null;
+      document.getElementById("admin-modal").classList.add("hidden");
+      document.getElementById("win-poem-modal").classList.add("hidden");
+      renderAll();
+    });
+
+    document.getElementById("btn-confirm-accuse").addEventListener("click", async () => {
+      const suspect = document.getElementById("accuse-suspect").value;
+      const attribute = document.getElementById("accuse-attribute").value;
+      const room = document.getElementById("accuse-room").value;
+      document.getElementById("accuse-modal").classList.add("hidden");
+
+      const mySeat = gameState?.seats?.[mySeatIndex];
+      const amVip = isVipSeat(mySeat, gameState);
+      const env = gameState?.secretEnvelope;
+
+      if (amVip && env && (suspect !== env.suspect || attribute !== env.attribute || room !== env.room)) {
+        await runTransaction(gameRef, cur => {
+          if (!cur) return cur;
+          cur.vipHintsUnlocked = Math.min(3, (cur.vipHintsUnlocked || 0) + 1);
+          return cur;
+        });
+        document.getElementById("private-modal-title").textContent = "🤫 Psst — lees de rijmpjes nog eens!";
+        document.getElementById("private-modal-body").innerHTML = `
+          <p>Die combinatie klopte nog niet helemaal, maar Sinterklaas geeft zijn favoriete speurder <strong>een extra kans</strong>!</p>
+          <p style="color:#86efac; font-weight:700;">Je blijft gewoon in het spel — kijk goed naar de Sint-rijmpjes bovenaan je scherm!</p>
+        `;
+        document.getElementById("private-modal").classList.remove("hidden");
+        return;
+      }
+
+      await runTransaction(gameRef, cur => {
+        if (!cur || cur.status !== "PLAYING" || cur.turnIndex !== mySeatIndex) return cur;
+        const seat = cur.seats[mySeatIndex];
+        const roleName = ROLE_MAP[seat.roleId].name;
+        const pName = seat.playerName || roleName;
+        const cEnv = cur.secretEnvelope;
+        const seatIsVip = isVipSeat(seat, cur);
+        const matchesEnvelope = (suspect === cEnv.suspect && attribute === cEnv.attribute && room === cEnv.room);
+
+        if (matchesEnvelope && (seatIsVip || !cur.vipName)) {
+          cur.status = "WON";
+          cur.winner = mySeatIndex;
+          addLog(cur, `🎉 ${pName} (${roleName}) beschuldigde JUIST en wint Sinterklaas Cluedo!`, "win");
+        } else {
+          seat.eliminated = true;
+          const extraMsg = matchesEnvelope && cur.vipName
+            ? " (Sint had stiekem een geheim zegel op de envelop gezet!)"
+            : "";
+          addLog(cur, `💥 ${pName} (${roleName}) deed een foute beschuldiging en ligt uit het spel!${extraMsg}`, "fail");
+          const next = getNextActiveSeat(cur.seats, cur.turnIndex);
+          if (next === -1) {
+            cur.status = "LOST";
+            addLog(cur, "😱 Niemand heeft nog beurten over — het mysterie blijft onopgelost!", "fail");
+          } else {
+            cur.turnIndex = next;
+            cur.phase = "ROLL_OR_PASSAGE";
+            cur.dice = null;
+            cur.suggestion = null;
+          }
+        }
+        return cur;
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+        ["cards", "notes", "logs"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== activeTab);
+        });
+      });
+    });
+
+    document.body.addEventListener("click", async e => {
+      const target = e.target.closest("[data-action]");
+      if (!target || !gameState) return;
+      const action = target.dataset.action;
+
+      if (action === "start-game") {
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.status !== "LOBBY") return cur;
+          cur.status = "PLAYING";
+          cur.phase = "ROLL_OR_PASSAGE";
+          addLog(cur, "🔔 Het onderzoek is begonnen! De Actrice is als eerste aan zet.", "info");
+          return cur;
+        });
+      }
+      else if (action === "show-win-modal") {
+        openWinPoemModal();
+      }
+      else if (action === "new-game") {
+        if (!confirm("Nieuw spel starten en alle kaarten opnieuw verdelen?")) return;
+        shownWinModalGameId = null;
+        document.getElementById("win-poem-modal").classList.add("hidden");
+        const fresh = createFreshGameObject({
+          vipName: gameState?.vipName ?? DEFAULT_VIP_NAME,
+          forcedRoom: gameState?.forcedRoom ?? DEFAULT_FORCED_ROOM,
+          forcedSuspect: gameState?.forcedSuspect ?? DEFAULT_FORCED_SUSPECT,
+          forcedAttr: gameState?.forcedAttr ?? DEFAULT_FORCED_ATTR,
+          tipPoem1: gameState?.tipPoem1 ?? DEFAULT_TIP_POEM_1,
+          tipPoem2: gameState?.tipPoem2 ?? DEFAULT_TIP_POEM_2,
+          tipPoem3: gameState?.tipPoem3 ?? DEFAULT_TIP_POEM_3,
+          poem: gameState?.poem ?? DEFAULT_POEM
+        });
+        await set(gameRef, fresh);
+      }
+      else if (action === "kick-seat") {
+        const sIdx = Number(target.dataset.seat);
+        await runTransaction(gameRef, cur => {
+          if (!cur) return cur;
+          cur.seats[sIdx].playerName = "";
+          return cur;
+        });
+      }
+      else if (action === "roll-dice") {
+        const mySeat = gameState.seats[mySeatIndex];
+        const amVip = isVipSeat(mySeat, gameState);
+        const [d1, d2] = rollDiceSmart(mySeat, gameState.seats, amVip);
+
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex || cur.phase !== "ROLL_OR_PASSAGE") return cur;
+          cur.dice = [d1, d2];
+          cur.stepsLeft = d1 + d2;
+          cur.phase = "MOVE";
+          cur.seats[mySeatIndex].wasPulledToRoom = false;
+          const s = cur.seats[mySeatIndex];
+          addLog(cur, `🎲 ${s.playerName || ROLE_MAP[s.roleId].name} gooit ${d1} + ${d2} = ${d1 + d2}.`, "move");
+          return cur;
+        });
+      }
+      else if (action === "use-passage") {
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex || cur.phase !== "ROLL_OR_PASSAGE") return cur;
+          const s = cur.seats[mySeatIndex];
+          const fromRoom = ROOM_MAP[s.roomId];
+          if (!fromRoom || !fromRoom.passageTo) return cur;
+          const toRoom = ROOM_MAP[fromRoom.passageTo];
+          const center = toRoom.cells[Math.floor(toRoom.cells.length / 2)];
+          s.roomId = toRoom.id;
+          s.x = center.x;
+          s.y = center.y;
+          s.wasPulledToRoom = false;
+          cur.lastMoveId = (cur.lastMoveId || 0) + 1;
+          cur.lastMoveSeat = mySeatIndex;
+          cur.lastPath = [{ x: center.x, y: center.y, roomId: toRoom.id }];
+          cur.phase = "SUGGEST_OR_END";
+          addLog(cur, `🕳️ ${s.playerName || ROLE_MAP[s.roleId].name} sluipt via de geheime gang naar ${toRoom.name}!`, "move");
+          return cur;
+        });
+      }
+      else if (action === "stay-suggest") {
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex || cur.phase !== "ROLL_OR_PASSAGE") return cur;
+          cur.seats[mySeatIndex].wasPulledToRoom = false;
+          cur.phase = "SUGGEST_OR_END";
+          return cur;
+        });
+      }
+      else if (action === "move-room") {
+        const roomId = target.dataset.room;
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex || cur.phase !== "MOVE") return cur;
+          const s = cur.seats[mySeatIndex];
+          const reach = computeReachable(s, cur.stepsLeft, cur.seats);
+          const path = reach.reachableRooms[roomId];
+          if (!path) return cur;
+          const dest = path[path.length - 1];
+          s.x = dest.x; s.y = dest.y; s.roomId = roomId; s.wasPulledToRoom = false;
+          cur.lastMoveId = (cur.lastMoveId || 0) + 1;
+          cur.lastMoveSeat = mySeatIndex;
+          cur.lastPath = path;
+          cur.phase = "SUGGEST_OR_END";
+          addLog(cur, `🚪 ${s.playerName || ROLE_MAP[s.roleId].name} loopt naar ${ROOM_MAP[roomId].name}.`, "move");
+          return cur;
+        });
+      }
+      else if (action === "move-hall") {
+        const tx = Number(target.dataset.x);
+        const ty = Number(target.dataset.y);
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex || cur.phase !== "MOVE") return cur;
+          const s = cur.seats[mySeatIndex];
+          const reach = computeReachable(s, cur.stepsLeft, cur.seats);
+          const path = reach.reachableHalls[`${tx},${ty}`];
+          if (!path) return cur;
+          s.x = tx; s.y = ty; s.roomId = null; s.wasPulledToRoom = false;
+          cur.lastMoveId = (cur.lastMoveId || 0) + 1;
+          cur.lastMoveSeat = mySeatIndex;
+          cur.lastPath = path;
+          cur.phase = "END_OR_ACCUSE";
+          addLog(cur, `👣 ${s.playerName || ROLE_MAP[s.roleId].name} loopt de gang in.`, "move");
+          return cur;
+        });
+      }
+      else if (action === "submit-suggestion") {
+        const suspectId = document.getElementById("suggest-suspect").value;
+        const attributeId = document.getElementById("suggest-attribute").value;
+
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex || cur.phase !== "SUGGEST_OR_END") return cur;
+          const s = cur.seats[mySeatIndex];
+          const roomId = s.roomId;
+          const rm = ROOM_MAP[roomId];
+
+          const targetSeat = cur.seats.find(st => st.roleId === suspectId);
+          if (targetSeat && targetSeat.roomId !== roomId) {
+            const center = rm.cells[Math.floor(rm.cells.length / 2)];
+            targetSeat.roomId = roomId;
+            targetSeat.x = center.x;
+            targetSeat.y = center.y;
+            targetSeat.wasPulledToRoom = true;
+          }
+          cur.attributeLocations[attributeId] = roomId;
+
+          cur.suggestion = {
+            bySeatIndex: mySeatIndex,
+            suspectId,
+            attributeId,
+            roomId,
+            checkingSeatIndex: (mySeatIndex + 1) % 7,
+            passedSeats: [],
+            revealedBySeatIndex: null,
+            revealedCard: null
+          };
+          cur.phase = "REFUTING";
+          addLog(cur, `🗣️ ${s.playerName || ROLE_MAP[s.roleId].name} vermoedt: ${ROLE_MAP[suspectId].name} in ${rm.name} met ${CARD_MAP[attributeId].name}!`, "suggest");
+
+          if (isVipSeat(s, cur)) {
+            cur.vipHintsUnlocked = Math.min(3, (cur.vipHintsUnlocked || 0) + 1);
+          }
+
+          autoResolveUnclaimedRefuters(cur);
+          return cur;
+        });
+      }
+      else if (action === "pass-refute") {
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.phase !== "REFUTING" || cur.suggestion?.checkingSeatIndex !== mySeatIndex) return cur;
+          const s = cur.seats[mySeatIndex];
+          cur.suggestion.passedSeats = [...(cur.suggestion.passedSeats || []), mySeatIndex];
+          cur.suggestion.checkingSeatIndex = (mySeatIndex + 1) % 7;
+          addLog(cur, `❌ ${s.playerName || ROLE_MAP[s.roleId].name} kan niets weerleggen.`, "info");
+          autoResolveUnclaimedRefuters(cur);
+          return cur;
+        });
+      }
+      else if (action === "reveal-card") {
+        const cardId = target.dataset.card;
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.phase !== "REFUTING" || cur.suggestion?.checkingSeatIndex !== mySeatIndex) return cur;
+          const s = cur.seats[mySeatIndex];
+          if (!s.cards.includes(cardId)) return cur;
+          cur.suggestion.revealedBySeatIndex = mySeatIndex;
+          cur.suggestion.revealedCard = cardId;
+          cur.phase = "END_OR_ACCUSE";
+          const bySeat = cur.seats[cur.suggestion.bySeatIndex];
+          addLog(cur, `🤫 ${s.playerName || ROLE_MAP[s.roleId].name} heeft stiekem 1 kaart getoond aan ${bySeat.playerName || ROLE_MAP[bySeat.roleId].name}!`, "suggest");
+          return cur;
+        });
+      }
+      else if (action === "end-turn") {
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.turnIndex !== mySeatIndex) return cur;
+          const s = cur.seats[mySeatIndex];
+          if (isVipSeat(s, cur) && cur.phase !== "END_OR_ACCUSE") {
+            cur.vipHintsUnlocked = Math.min(3, (cur.vipHintsUnlocked || 0) + 1);
+          }
+          const next = getNextActiveSeat(cur.seats, cur.turnIndex);
+          cur.turnIndex = next === -1 ? 0 : next;
+          cur.phase = "ROLL_OR_PASSAGE";
+          cur.dice = null;
+          cur.stepsLeft = 0;
+          cur.suggestion = null;
+          return cur;
+        });
+      }
+      else if (action === "open-accuse") {
+        document.getElementById("accuse-suspect").innerHTML = ROLES.map(r => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("");
+        document.getElementById("accuse-attribute").innerHTML = ATTRIBUTES.map(a => `<option value="${a.id}">${a.emoji} ${a.name}</option>`).join("");
+        document.getElementById("accuse-room").innerHTML = ROOMS.map(rm => `<option value="${rm.id}">${rm.emoji} ${rm.name}</option>`).join("");
+
+        const mySeat = gameState.seats[mySeatIndex];
+        const desc = document.getElementById("accuse-modal-desc");
+        if (isVipSeat(mySeat, gameState) && (gameState.vipHintsUnlocked || 0) >= 1) {
+          desc.innerHTML = `<span style="color:#fde68a;">✨ Tip: kijk nog even naar jouw geheime Sint-rijmpjes voordat je de envelop opent!</span>`;
+        } else {
+          desc.textContent = "Weet je 100% zeker wat er in de Sinterklaas-envelop zit? Let op: als je fout zit, lig je uit het spel (je blijft wel kaarten laten zien)!";
+        }
+        document.getElementById("accuse-modal").classList.remove("hidden");
+      }
+      else if (action === "toggle-note") {
+        const cid = target.dataset.card;
+        const order = ["", "no", "maybe", "yes"];
+        const curMark = (allNotes?.[gameState.gameId]?.[mySeatIndex]?.[cid]) || "";
+        const nextMark = order[(order.indexOf(curMark) + 1) % order.length];
+        await update(ref(db, `cluedoNotes/${gameState.gameId}/${mySeatIndex}`), { [cid]: nextMark });
+      }
+    });
+
+    async function init() {
+      try {
+        await ensureGameExists();
+      } catch (err) {
+        document.getElementById("login-status").innerHTML =
+          `<span style="color:#fca5a5;">⚠️ Kan geen verbinding maken met Firebase. Controleer of je Realtime Database regels op testmodus (read/write: true) staan!</span>`;
+        return;
+      }
+
+      onValue(notesRef, snap => {
+        allNotes = snap.val() || {};
+        renderNotesOnly();
+      });
+
+      onValue(gameRef, snap => {
+        const data = snap.val();
+        if (!data) return;
+        gameState = data;
+
+        if (clientMode === "player" && myPlayerName) {
+          const match = data.seats.find(s => s.playerName && s.playerName.toLowerCase() === myPlayerName.toLowerCase());
+          mySeatIndex = match ? match.index : null;
+          if (mySeatIndex === null) {
+            clientMode = null;
+            localStorage.removeItem("cluedo_mode");
+          }
+        }
+
+        triggerPathAnimationIfNew(data);
+        renderAll();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
